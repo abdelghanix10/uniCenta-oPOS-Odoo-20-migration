@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="migration_wizard_view_form" model="ir.ui.view">
+        <field name="name">unicenta.migration.wizard.form</field>
+        <field name="model">unicenta.migration.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import uniCenta oPOS data">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Import uniCenta oPOS data</h1>
+                    </div>
+
+                    <!-- STEP 1 : source -->
+                    <group invisible="step != 'upload'">
+                        <group string="1. SQL dump">
+                            <field name="sql_file" filename="sql_filename"/>
+                            <field name="sql_filename" invisible="1"/>
+                            <field name="source_path" readonly="step != 'upload'"
+                                   placeholder="or full path on the Odoo server"/>
+                            <field name="company_id" options="{'no_open': True}"/>
+                        </group>
+                        <group string="Destination">
+                            <field name="pos_config_id" options="{'no_open': True}"/>
+                            <field name="session_user_id" options="{'no_open': True}"/>
+                            <field name="default_payment_method_id"
+                                   options="{'no_open': True}"/>
+                        </group>
+                    </group>
+
+                    <group invisible="step != 'upload'">
+                        <group string="Data to import">
+                            <field name="import_categories"/>
+                            <field name="import_taxes"/>
+                            <field name="import_products"/>
+                            <field name="import_partners"/>
+                            <field name="import_people"/>
+                            <field name="import_locations"/>
+                            <field name="import_sessions"/>
+                            <field name="import_orders"/>
+                            <field name="import_stock"/>
+                        </group>
+                        <group string="Options">
+                            <field name="dry_run"/>
+                            <field name="set_company_currency"/>
+                            <field name="post_orders"/>
+                            <field name="batch_size"/>
+                            <field name="max_orders"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+
+                    <!-- STEP 2 : preview + mapping -->
+                    <group invisible="step != 'preview'">
+                        <field name="preview_summary" readonly="1" nolabel="1"
+                               widget="text" style="white-space: pre-wrap;"/>
+                    </group>
+                    <group invisible="step != 'preview'">
+                        <group>
+                            <field name="preview_tickets"/>
+                            <field name="preview_lines"/>
+                            <field name="preview_payments"/>
+                        </group>
+                        <group>
+                            <field name="preview_sessions"/>
+                            <field name="preview_products"/>
+                            <field name="pos_config_id" readonly="1"/>
+                            <field name="session_user_id" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook invisible="step != 'preview'">
+                        <page string="Categories" invisible="not import_categories">
+                            <group string="SQL categories → Odoo category">
+                                <field name="map_category_ids">
+                                    <list editable="bottom">
+                                        <field name="source_id"/>
+                                        <field name="source_name"/>
+                                        <field name="category_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Available Odoo categories">
+                                <field name="cat_category_ids" readonly="1">
+                                    <list>
+                                        <field name="odoo_name"/>
+                                        <field name="catalog_res_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                        <page string="Products" invisible="not import_products">
+                            <group string="SQL products → Odoo product">
+                                <field name="map_product_ids">
+                                    <list editable="bottom">
+                                        <field name="source_id"/>
+                                        <field name="source_name"/>
+                                        <field name="source_ref"/>
+                                        <field name="product_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Available Odoo products">
+                                <field name="cat_product_ids" readonly="1">
+                                    <list>
+                                        <field name="odoo_name"/>
+                                        <field name="odoo_ref"/>
+                                        <field name="catalog_res_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                        <page string="Customers &amp; Suppliers" invisible="not import_partners">
+                            <group string="SQL contacts → Odoo contact">
+                                <field name="map_partner_ids">
+                                    <list editable="bottom">
+                                        <field name="source_id"/>
+                                        <field name="source_name"/>
+                                        <field name="source_ref"/>
+                                        <field name="source_info"/>
+                                        <field name="partner_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Available Odoo contacts">
+                                <field name="cat_partner_ids" readonly="1">
+                                    <list>
+                                        <field name="odoo_name"/>
+                                        <field name="odoo_ref"/>
+                                        <field name="catalog_res_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                        <page string="Employees" invisible="not import_people">
+                            <group string="SQL employees → Odoo user">
+                                <field name="map_employee_ids">
+                                    <list editable="bottom">
+                                        <field name="source_id"/>
+                                        <field name="source_name"/>
+                                        <field name="user_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Available Odoo users">
+                                <field name="cat_employee_ids" readonly="1">
+                                    <list>
+                                        <field name="odoo_name"/>
+                                        <field name="odoo_ref"/>
+                                        <field name="catalog_res_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                        <page string="Taxes" invisible="not import_taxes">
+                            <group string="SQL taxes → Odoo tax">
+                                <field name="map_tax_ids">
+                                    <list editable="bottom">
+                                        <field name="source_id"/>
+                                        <field name="source_name"/>
+                                        <field name="source_ref"/>
+                                        <field name="tax_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Available Odoo taxes">
+                                <field name="cat_tax_ids" readonly="1">
+                                    <list>
+                                        <field name="odoo_name"/>
+                                        <field name="catalog_res_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                        <page string="Payment Methods" invisible="not import_orders">
+                            <group string="SQL payment types → Odoo payment method">
+                                <field name="map_payment_ids">
+                                    <list editable="bottom">
+                                        <field name="source_id"/>
+                                        <field name="source_info"/>
+                                        <field name="payment_method_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Available Odoo payment methods">
+                                <field name="cat_payment_ids" readonly="1">
+                                    <list>
+                                        <field name="odoo_name"/>
+                                        <field name="catalog_res_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                    </notebook>
+
+                    <!-- STEP 3 -->
+                    <group invisible="step != 'done'">
+                        <field name="result_summary" readonly="1" nolabel="1"
+                               widget="text" style="white-space: pre-wrap; max-height: 260px;"/>
+                    </group>
+
+                    <field name="step" invisible="1"/>
+                </sheet>
+                <footer>
+                    <button name="action_preview" type="object" string="Preview"
+                            class="btn-primary" invisible="step != 'upload'"/>
+                    <button name="action_back" type="object" string="Back"
+                            class="btn-secondary" invisible="step != 'preview'"/>
+                    <button name="action_migrate" type="object" string="Confirm Import"
+                            class="btn-primary" invisible="step != 'preview'"/>
+                    <button name="action_open_log" type="object" string="View log"
+                            invisible="not log_id" class="btn-secondary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="migration_wizard_action" model="ir.actions.act_window">
+        <field name="name">Import uniCenta oPOS data</field>
+        <field name="res_model">unicenta.migration.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

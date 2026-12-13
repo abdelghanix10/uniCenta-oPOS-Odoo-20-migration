@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_unicenta_mapping_user,unicenta.mapping read,unicenta.mapping,base.group_user,r,
+access_unicenta_mapping_manager,unicenta.mapping manager,unicenta.mapping,point_of_sale.group_pos_manager,crud,
+access_unicenta_log_user,unicenta.migration.log read,unicenta.migration.log,base.group_user,r,
+access_unicenta_log_manager,unicenta.migration.log manager,unicenta.migration.log,point_of_sale.group_pos_manager,crud,
+access_unicenta_wizard_user,unicenta.migration.wizard,unicenta.migration.wizard,base.group_user,crud,
+access_unicenta_mapping_line_user,unicenta.mapping.line,unicenta.mapping.line,base.group_user,crud,

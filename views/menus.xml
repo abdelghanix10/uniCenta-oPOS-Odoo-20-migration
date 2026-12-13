@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_unicenta_import"
+              name="Import uniCenta oPOS"
+              parent="point_of_sale.menu_point_config_product"
+              action="migration_wizard_action"
+              groups="point_of_sale.group_pos_manager"
+              sequence="50"/>
+
+    <record id="action_unicenta_mapping" model="ir.actions.act_window">
+        <field name="name">uniCenta ID mappings</field>
+        <field name="res_model">unicenta.mapping</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_unicenta_mapping"
+              name="uniCenta ID mappings"
+              parent="point_of_sale.menu_point_config_product"
+              action="action_unicenta_mapping"
+              groups="point_of_sale.group_pos_manager,base.group_no_one"
+              sequence="51"/>
+
+    <record id="action_unicenta_log" model="ir.actions.act_window">
+        <field name="name">uniCenta migration log</field>
+        <field name="res_model">unicenta.migration.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_unicenta_log"
+              name="uniCenta migration log"
+              parent="point_of_sale.menu_point_config_product"
+              action="action_unicenta_log"
+              groups="point_of_sale.group_pos_manager,base.group_no_one"
+              sequence="52"/>
+</odoo>
