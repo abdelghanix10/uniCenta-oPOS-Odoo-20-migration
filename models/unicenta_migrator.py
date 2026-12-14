@@ -955,9 +955,16 @@ class UnicentaMigrator:
         values = [vals for _sid, vals in batch]
         records = self._sudo("pos.order").with_context(self._context()).create(values)
         if self.opts.get("post_orders"):
-            # Write the state after the payments exist; creating the order
-            # directly as Done violates pos.payment._check_amount().
-            records.sudo().with_context(self._context()).write({"state": "done"})
+            # Flush newly created orders and payments while state is still 'paid'
+            # so all ORM computations and constraints complete before posting,
+            # then set state='done' in SQL to avoid pos.payment's posted-order
+            # validation ("You cannot edit a payment for a posted order.").
+            self.env.flush_all()
+            self.env.cr.execute(
+                "UPDATE pos_order SET state = 'done' WHERE id = ANY(%s)",
+                [records.ids],
+            )
+            records.invalidate_recordset(["state"], flush=False)
         for record, (source_id, _vals) in zip(records, batch):
             self._map_set("tickets", source_id, "pos.order", record.id)
         self.created += len(records)
